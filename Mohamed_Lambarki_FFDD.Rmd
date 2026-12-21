@@ -131,3 +131,32 @@ La unión `left_join()` contiene **77 filas**, mientras que `inner_join()` conti
 2. El número de filas es mayor que el de pacientes (40) porque cada paciente puede tener varias visitas analíticas, generando varias filas por paciente.
 
 
+# Pregunta 4 - Visualización
+```{r Visualización}
+# Transformar los datos al formato largo
+datos_grafico <- union_inner %>%
+  pivot_longer(
+    cols = c(colesterol, glucosa, hemoglobina),
+    names_to = "analitica",
+    values_to = "valor"
+  )
+
+# Crear los diagramas de cajas
+ggplot(
+  data = datos_grafico,
+  aes(x = sexo, y = valor, fill = servicio)
+) +
+  geom_boxplot() +
+  facet_wrap(
+    facets = vars(analitica),
+    scales = "free_y"
+  ) +
+  labs(
+    x = "Sexo",
+    y = "Valor de la analítica",
+    fill = "Servicio de ingreso"
+  ) +
+  theme_minimal()
+```
+
+
