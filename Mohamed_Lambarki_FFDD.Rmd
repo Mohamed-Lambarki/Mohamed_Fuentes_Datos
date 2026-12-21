@@ -158,5 +158,14 @@ ggplot(
   ) +
   theme_minimal()
 ```
+```{r extra}
+# Pregunta extra: Función propia
 
+# Función para contar los valores ausentes de cada variable
+contar_na <- function(datos) {
+  sapply(datos, function(x) sum(is.na(x)))
+}
 
+# Aplicar la función a la tabla de pacientes
+contar_na(union_inner)
+```
