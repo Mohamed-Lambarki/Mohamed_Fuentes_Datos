@@ -122,3 +122,12 @@ nrow(union_inner)
 
 La unión `left_join()` contiene **77 filas**, mientras que `inner_join()` contiene **74 filas**.
 
+## 3.2 Explicación de los resultados
+
+**Respuesta:**
+
+1. `left_join()` tiene 77 filas e `inner_join()` 74 porque hay 3 pacientes sin analíticas (P038, P039 y P040). `left_join()` los conserva, mientras que `inner_join()` los excluye.
+
+2. El número de filas es mayor que el de pacientes (40) porque cada paciente puede tener varias visitas analíticas, generando varias filas por paciente.
+
+
