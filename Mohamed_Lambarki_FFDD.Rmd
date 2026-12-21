@@ -1,0 +1,124 @@
+---
+title: "Examen_FFDD"
+author: "Lambarki_Mohamed"
+date: "2026-12-21"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Pregunta 2 - Importación de datos
+
+## 2.1 Pacientes
+
+```{r pacientes}
+library(tidyverse)
+library(jsonlite)
+library(tidyjson)
+
+# Leer el archivo JSON
+pacientes_raw <- paste(
+  readLines("INPUT/DATA/pacientes.json", warn = FALSE),
+  collapse = ""
+)
+
+# Mostrar los tipos de atributos
+pacientes_raw %>%
+  gather_array() %>%
+  gather_object() %>%
+  json_types() %>%
+  count(name, type)
+
+# Importar y convertir los datos a tibble
+pacientes <- fromJSON("INPUT/DATA/pacientes.json") %>%
+  as_tibble() %>%
+  mutate(
+    servicio = ingreso$servicio,
+    dias_estancia = ingreso$dias_estancia
+  ) %>%
+  select(-ingreso)
+
+# Mostrar la tabla y su estructura
+pacientes
+str(pacientes)
+
+# Contar pacientes
+nrow(pacientes)
+```
+
+**Respuesta:**
+
+El conjunto de datos contiene 40 pacientes.
+
+El atributo que contiene información anidada es `ingreso`,
+que incluye las variables `servicio` y `dias_estancia`.
+
+La tabla final contiene 40 filas y 7 columnas.
+
+
+## 2.2 Analíticas
+
+```{r analiticas}
+library(readr)
+library(dplyr)
+
+# Importar el archivo CSV
+analiticas <- read_delim(
+  "INPUT/DATA/analiticas.csv",
+  delim = ";",
+  na = c("", "NA", "ND", "-99"),
+  col_types = cols(
+    paciente_id = col_character(),
+    visita = col_integer(),
+    glucosa = col_double(),
+    colesterol = col_double(),
+    hemoglobina = col_double()
+  )
+)
+
+# Mostrar la tabla
+analiticas
+
+# Revisar la estructura
+str(analiticas)
+
+# Contar valores ausentes por variable
+colSums(is.na(analiticas))
+```
+
+**Respuesta:**
+
+Se han importado 82 registros y 5 variables con sus clases correctas. Se han sustituido los valores inválidos por `NA`, obteniendo 3 en `glucosa` y 2 en `hemoglobina`.
+
+# Pregunta 3 - Unión de tablas
+
+## 3.1 Unión con left_join e inner_join
+
+```{r union_tablas}
+library(dplyr)
+
+# Unión conservando todos los pacientes
+union_left <- left_join(
+  pacientes,
+  analiticas,
+  by = c("id_paciente" = "paciente_id")
+)
+
+# Unión conservando solo las coincidencias
+union_inner <- inner_join(
+  pacientes,
+  analiticas,
+  by = c("id_paciente" = "paciente_id")
+)
+
+# Número de filas de cada resultado
+nrow(union_left)
+nrow(union_inner)
+```
+
+**Respuesta:**
+
+La unión `left_join()` contiene **77 filas**, mientras que `inner_join()` contiene **74 filas**.
+
